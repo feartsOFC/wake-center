@@ -1,0 +1,48 @@
+services:
+
+  wake-center:
+
+    build: .
+
+    container_name: wake-center
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    network_mode: host
+
+    environment:
+      # Token usado pelos Atalhos/Siri.
+      # Troque por um valor longo e aleatório.
+      WAKE_API_TOKEN: "${WAKE_API_TOKEN}"  # valor em .env (600)
+
+      # Usuário do Windows de CADA PC (rode $env:USERNAME no PowerShell
+      # de cada um). O nome da variável vem do id do PC em app.py:
+      # pc-gamer -> PC_GAMER, pc-lucas -> PC_LUCAS.
+      WAKE_SSH_USER_PC_GAMER: "SEU_USUARIO_WINDOWS"
+      WAKE_SSH_USER_PC_LUCAS: "SEU_USUARIO_WINDOWS"
+
+      # (Opcional) Usuário padrão para PCs sem variável própria.
+      # WAKE_SSH_USER: "SEU_USUARIO_WINDOWS"
+
+      # Porta do OpenSSH Server no Windows.
+      WAKE_SSH_PORT: "22"
+
+      # Chave privada que será criada no próximo passo.
+      WAKE_SSH_KEY: "/root/.ssh/id_ed25519"
+
+    volumes:
+      # Somente a chave privada SSH fica persistente fora do container.
+      - ./ssh:/root/.ssh:ro
+      - ./app.py:/app/app.py:ro
+      - ./templates:/app/templates:ro

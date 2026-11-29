@@ -16,7 +16,7 @@ PCS = {
 ```
 
 Troque também o **broadcast da sua rede** em `send_wol` (`ip_address="10.0.77.255"` → por exemplo
-`192.168.1.255`). A rota `/claudinho` e o link "voltar" do `templates/index.html` são deste homelab; pode apagar.
+`192.168.1.255`). A rota `/claudinho` e o link "voltar" do `templates/index.html` são deste homelab; pode apagar. O mascote é o `claudinho.js` do [painel-telemetria](https://github.com/feartsOFC/painel-telemetria/tree/main/claudinho) (modo `wake`).
 
 ## 2. Preparar cada PC Windows
 

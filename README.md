@@ -31,7 +31,7 @@ Roda com `network_mode: host` porque o pacote mágico do WoL precisa sair em bro
 | `POST /wake/<pc>`, `/api/wake-all` | ligar pela página | sim |
 | `POST /api/remote/<restart\|shutdown>/<pc>` | reiniciar/desligar pela página | sim |
 | `POST /api/siri/ligar` (`texto=…`), `/api/siri/wake/<pc>`, `/api/siri/wake-all`, `GET /api/siri/status`, `/api/siri/computers` | Atalhos da Siri | sim |
-| `/claudinho` | repassa o mascote do painel (opcional, específico deste homelab) | não |
+| `/claudinho` | repassa o mascote do painel (opcional, específico deste homelab; ver o [guia do Claudinho](https://github.com/feartsOFC/painel-telemetria/blob/main/docs/CLAUDINHO.md)) | não |
 
 O token vai no header `Authorization: Bearer <WAKE_API_TOKEN>` (ou `X-Wake-Token`); veja `SIRI.md`.
 

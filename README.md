@@ -9,6 +9,10 @@ mostra quem está ligado (ping), manda o pacote **Wake-on-LAN** e, para reinicia
 - PC que já está ligado é pulado, e a Siri responde "Ligando PC Lucas. PC Bruno já está ligado."
 - Entende apelidos e erros comuns de transcrição ("lukas", "bruna"), sem acento nem maiúscula.
 
+| Desktop | iPhone |
+|---|---|
+| ![Wake Center no desktop](docs/img/desktop.png) | <img src="docs/img/iphone.png" alt="Wake Center no iPhone" width="260"> |
+
 ## Como funciona
 
 ```

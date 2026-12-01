@@ -3,6 +3,7 @@ import hmac
 import os
 import re
 import subprocess
+import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
@@ -128,7 +129,24 @@ def online_map(pc_ids=None):
     with ThreadPoolExecutor(max_workers=len(pc_ids)) as pool:
         results = pool.map(lambda pc_id: is_online(PCS[pc_id]["ip"]), pc_ids)
 
-    return dict(zip(pc_ids, results))
+    resultado = dict(zip(pc_ids, results))
+    ULTIMO_STATUS.update({pc_id: (time.monotonic(), online) for pc_id, online in resultado.items()})
+    return resultado
+
+
+# Último status visto de cada PC (o /api/status roda a cada 2 s com a página aberta).
+# A página principal usa este valor em vez de esperar o ping: PC desligado = ~1 s de tela em branco.
+ULTIMO_STATUS = {}
+STATUS_VALIDO_POR = 15  # segundos
+
+
+def status_recente():
+    """True/False se o status é recente; None quando ainda não se sabe (a página mostra "verificando")."""
+    agora = time.monotonic()
+    return {
+        pc_id: (ULTIMO_STATUS[pc_id][1] if pc_id in ULTIMO_STATUS and agora - ULTIMO_STATUS[pc_id][0] < STATUS_VALIDO_POR else None)
+        for pc_id in PCS
+    }
 
 
 def send_wol(pc):
@@ -402,7 +420,7 @@ def ssh_command(pc, command):
 # ============================================================
 @app.route("/")
 def index():
-    status = online_map()
+    status = status_recente()
 
     return render_template(
         "index.html",

@@ -2,6 +2,14 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.1.0] — 30/11/2026
+
+### Mudou
+- A página abre na hora: usa o último status visto (até 15 s) em vez de esperar o ping dos PCs. Antes, cada PC desligado deixava a tela ~1 s em branco. Sem status recente, os cards aparecem como "verificando" e atualizam em ~1 s.
+- O contador de PCs online já vem com o número certo (antes mostrava 0 até a primeira consulta) e dá um "tique" quando muda.
+- A mensagem de status abre com a altura suave em vez de empurrar os cards de uma vez; trocar o texto não reabre a caixa.
+- A bolinha de cada PC muda de estado com transição.
+
 ## [1.0.1] — 29/11/2026
 
 ### Mudou

@@ -2,6 +2,16 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.2.1] — 02/12/2026
+
+### Novo
+- `tests/`: 13 testes de unidade (rodam na imagem do container, sem rede): token obrigatório e falha fechada sem token
+  configurado, broadcast por `WAKE_BROADCAST`, `/api/status` sem MAC, SSH com `StrictHostKeyChecking=yes`, frases
+  da Siri (todos, ordem, nada parecido).
+
+### Mudou
+- `docker-compose.yml` da produção com o mesmo comentário de exemplo do `WAKE_BROADCAST` do repositório.
+
 ## [1.2.0] — 02/12/2026
 
 ### Novo

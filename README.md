@@ -53,3 +53,9 @@ os Atalhos. [SIRI.md](SIRI.md) tem o passo a passo dos Atalhos do iPhone.
 Projetado e operado por feartsOFC. O Claude Code ajudou na investigação e na manutenção.
 
 Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
+
+## Testes
+
+```bash
+docker run --rm --network none -v "$PWD:/src" -w /src --entrypoint python wake-center-wake-center -m unittest discover -s tests -t .
+```

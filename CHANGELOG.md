@@ -2,6 +2,17 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.2.0] — 02/12/2026
+
+### Novo
+- `WAKE_BROADCAST`: broadcast da rede dos PCs para o Wake-on-LAN (antes fixo no código; numa troca de rede o WoL
+  parava em silêncio).
+
+### Mudou
+- `/api/status` (rota sem token) não devolve mais o MAC dos PCs — a página não usava.
+- SSH para os PCs com `StrictHostKeyChecking=yes`: a chave de cada PC precisa estar no `known_hosts` (a pasta `ssh/`
+  é montada só leitura); uma chave diferente é recusada em vez de aceita na primeira vez.
+
 ## [1.1.1] — 02/12/2026
 
 ### Mudou

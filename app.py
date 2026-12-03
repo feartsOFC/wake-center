@@ -149,10 +149,15 @@ def status_recente():
     }
 
 
+# Broadcast da rede dos PCs (02/12/2026: era fixo no código; numa troca de rede o WoL parava em silêncio, porque o
+# envio UDP "dá certo" mesmo para a rede errada).
+WAKE_BROADCAST = os.getenv("WAKE_BROADCAST", "10.0.77.255").strip()
+
+
 def send_wol(pc):
     send_magic_packet(
         pc["mac"],
-        ip_address="10.0.77.255",
+        ip_address=WAKE_BROADCAST,
         port=9,
     )
 
@@ -165,8 +170,7 @@ def status_payload():
         result[pc_id] = {
             "name": pc["name"],
             "ip": pc["ip"],
-            "mac": pc["mac"],
-            "online": online[pc_id],
+            "online": online[pc_id],  # sem o MAC (02/12/2026): a página não usa e esta rota não pede token
         }
 
     return result
@@ -395,7 +399,8 @@ def ssh_command(pc, command):
         "-p", ssh_port,
         "-o", "BatchMode=yes",
         "-o", "ConnectTimeout=5",
-        "-o", "StrictHostKeyChecking=accept-new",
+        # known_hosts já tem os PCs e a pasta ssh/ é montada só leitura: chave diferente = recusa, nunca aceita nova
+        "-o", "StrictHostKeyChecking=yes",
         target,
         command,
     ]

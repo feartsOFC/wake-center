@@ -2,6 +2,12 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.1.1] — 02/12/2026
+
+### Mudou
+- O app roda no servidor de produção `waitress` (8 threads) em vez do servidor de desenvolvimento do Flask. Nada
+  muda para quem usa; quem atualizar precisa refazer a imagem (`docker compose build && docker compose up -d`).
+
 ## [1.1.0] — 30/11/2026
 
 ### Mudou

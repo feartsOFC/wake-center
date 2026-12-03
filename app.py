@@ -770,7 +770,10 @@ def claudinho_proxy():
 
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=8080,
-    )
+    # 02/12/2026: servidor de produção (waitress) no lugar do servidor de desenvolvimento do Flask
+    try:
+        from waitress import serve
+    except ImportError:  # instalação antiga sem waitress: continua funcionando
+        app.run(host="0.0.0.0", port=8080)
+    else:
+        serve(app, host="0.0.0.0", port=8080, threads=8, ident="wake-center")

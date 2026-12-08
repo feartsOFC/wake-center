@@ -2,6 +2,24 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.2.2] — 08/12/2026
+
+### Novo
+- `tests/test_rotas.py`: 55 testes novos (13 → 68 no total; `app.py` de 48% → 99% das linhas cobertas — só o bloco
+  de partida do servidor fica de fora). Passaram a ser testados, sempre com falsos no lugar do WoL, do ping, do SSH e do
+  painel: `/`, `/api/actions`, `/api/wake-all`, `/api/siri/status`, `/api/siri/computers`, `/api/siri/wake/<pc>`,
+  `/api/siri/ligar` e `/api/siri/command` (frases variadas → PC certo, todos, lista sem repetir, JSON/formulário/query/
+  texto puro, "desliga" recusado por voz, nada reconhecido → 404, PC já ligado), `/api/remote/<ação>/<pc>` e
+  `/api/siri/<ação>/<pc>` (sem token → 401, ação fora da lista → 400, PC inexistente → 404, PC offline → 409, erro e
+  tempo esgotado do SSH → 500), o proxy `/claudinho` (GET com query, POST com corpo, erro HTTP repassado, painel fora do
+  ar → 502), além de `env_key`, `ssh_settings` (ordem de prioridade), `is_online`, `status_recente` (validade de 15 s)
+  e `ssh_command` (usuário/chave ausentes, erro do SSH).
+
+### Bugs achados (marcados como falha esperada, ainda não corrigidos)
+- Por voz, uma letra trocada pela Siri (ex.: "Lukaz", citado no próprio comentário do `FUZZY_CUTOFF`) não é aceita:
+  com corte 0,84, apelidos de 5–6 letras com uma letra trocada ficam abaixo do corte. Só letra a mais/a menos passa.
+- `/api/siri/ligar` com corpo JSON que não é objeto (ex.: `["lucas"]`) dá erro 500 em vez de ligar ou responder 400.
+
 ## [1.2.1] — 02/12/2026
 
 ### Novo

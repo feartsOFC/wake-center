@@ -56,6 +56,9 @@ Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Testes
 
+68 testes (`tests/`), rodam na imagem do container, sem rede: WoL, ping, SSH e o proxy do Claudinho são
+substituídos por falsos. Cobrem todas as rotas (token, PC inexistente, ação não permitida, frases da Siri).
+
 ```bash
 docker run --rm --network none -v "$PWD:/src" -w /src --entrypoint python wake-center-wake-center -m unittest discover -s tests -t .
 ```

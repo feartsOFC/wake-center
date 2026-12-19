@@ -127,8 +127,24 @@
             .btn { grid-column: 1 / -1; }
             .quick-actions-grid { grid-template-columns: 1fr; }
         }
+        /* kit de interações do homelab (static/interacoes.*, v1.1.2): ajustes para o estilo desta página */
+        /* 03 ímã: o kit troca a transição do botão; mantém a do fundo/cor/clique junto com a do ímã */
+        .btn[data-ix-ima] { transition: translate .3s var(--curva), transform .15s var(--curva), background .2s var(--curva), color .2s var(--curva); }
+        /* 02 segurar: o preenchimento vermelho aparece sobre o contorno (sem o fundo do hover por cima) */
+        .machine-actions .machine-action.ix-segurando, .machine-actions .machine-action.ix-confirmado { background: transparent; color: #0a0a0a; }
+        /* 06 progresso no LIGAR: sem o ⚡ e sem a varredura antiga; a barra do kit mostra o andamento */
+        /* os botões daqui usam "all: unset" (content-box) e o kit fixa min-width = largura total: sem isto o botão cresce ~38 px */
+        .btn.ix-prog, .machine-action.ix-prog, .quick-btn.ix-prog { box-sizing: border-box; }
+        .btn.ix-prog { background: transparent; color: var(--verde); border-color: rgba(74,246,38,.6); }
+        .btn.ix-prog::before { content: ""; }
+        .btn.ix-prog::after { content: none; }
+        .btn.ix-prog[data-ix-estado="ok"], .btn.ix-prog[data-ix-estado="erro"] { color: #0a0a0a; }
+        .ix-prog[data-ix-estado="erro"] { border-color: var(--vermelho); }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='interacoes.css') }}?v=1.1.2">
+    <script src="{{ url_for('static', filename='interacoes.js') }}?v=1.1.2" defer></script>
 </head>
 
 <body>
@@ -172,14 +188,15 @@
             </div>
 
             <div class="machine-actions">
-                <button id="restart-{{ pc_id }}" class="machine-action machine-action--restart" onclick="remoteAction('{{ pc_id }}', 'restart')" title="Reiniciar {{ pc.name }}">↻ REINICIAR</button>
-                <button id="shutdown-{{ pc_id }}" class="machine-action machine-action--shutdown" onclick="remoteAction('{{ pc_id }}', 'shutdown')" title="Desligar {{ pc.name }}">⏻ DESLIGAR</button>
+                <button id="restart-{{ pc_id }}" class="machine-action machine-action--restart" data-ix-segurar="1500" data-pc="{{ pc_id }}" data-acao="restart" title="Reiniciar {{ pc.name }} (segure para confirmar)">↻ REINICIAR</button>
+                <button id="shutdown-{{ pc_id }}" class="machine-action machine-action--shutdown" data-ix-segurar="1500" data-pc="{{ pc_id }}" data-acao="shutdown" title="Desligar {{ pc.name }} (segure para confirmar)">⏻ DESLIGAR</button>
             </div>
 
             <button
                 id="button-{{ pc_id }}"
                 class="btn {% if status[pc_id] is none %}btn--checking{% elif status[pc_id] %}btn--online{% endif %}"
                 onclick="wakePC('{{ pc_id }}')"
+                data-ix-ima
                 {% if status[pc_id] is not false %}disabled{% endif %}
             >
                 {% if status[pc_id] is none %}Aguarde{% elif status[pc_id] %}Ligado{% else %}Ligar{% endif %}
@@ -192,8 +209,8 @@
     <div class="p quick-actions" style="--i:4">
         <div class="quick-actions-title">Ações rápidas</div>
         <div class="quick-actions-grid">
-            <button class="quick-btn" onclick="wakeAll()">⚡ Ligar todos</button>
-            <button class="quick-btn" onclick="updateStatus(true)">↻ Atualizar status</button>
+            <button class="quick-btn" onclick="wakeAll(this)" data-ix-ima>⚡ Ligar todos</button>
+            <button class="quick-btn" onclick="atualizarAgora(this)">↻ Atualizar status</button>
         </div>
     </div>
 
@@ -209,12 +226,27 @@
 <script>
 
 let waking = {};
+// Botões em andamento (kit de interações, regra 06): enquanto existe, o setStatus não mexe no botão LIGAR do PC.
+const progresso = {};
+const ultimoOnline = {};
+function comProgresso(botao, rotulo) { return window.IX && botao ? IX.progresso(botao, { rotulo }) : null; }
+// Fecha a barra com o resultado real (ok/erro); quando o kit devolve o botão, ele volta ao estado atual do PC.
+function fimProgresso(pcId, deuCerto, texto) {
+    const p = progresso[pcId];
+    if (!p) return;
+    const ms = deuCerto ? 1800 : 2600;
+    deuCerto ? p.ok(texto, ms) : p.erro(texto, ms);
+    setTimeout(() => { if (progresso[pcId] === p) { delete progresso[pcId]; setStatus(pcId, !!ultimoOnline[pcId]); } }, ms + 20);
+}
 
 function setStatus(pcId, online) {
 
     const dot = document.getElementById("dot-" + pcId);
     const status = document.getElementById("status-" + pcId);
-    const button = document.getElementById("button-" + pcId);
+    let button = document.getElementById("button-" + pcId);
+    ultimoOnline[pcId] = online;
+    // botão com barra de andamento: só o ponto e o selo mudam (o botão de verdade fica fora)
+    if (progresso[pcId]) button = document.createElement("button");
 
     if (online) {
         dot.className = "dot online";
@@ -282,22 +314,31 @@ async function updateStatus(showFeedback = false) {
     }
 }
 
-async function wakeAll() {
+async function atualizarAgora(botao) {
+    const p = comProgresso(botao, "Atualizando");
+    const data = await updateStatus(true);
+    if (p) data ? p.ok("✓ Atualizado") : p.erro("✗ Falhou");
+}
+
+async function wakeAll(botao) {
     showMessage("Enviando magic packet para os PCs offline...", "success");
+    const p = comProgresso(botao, "Enviando");
 
     try {
         const data = await updateStatus();
 
-        if (!data) return;
+        if (!data) { if (p) p.erro("✗ Sem status"); return; }
 
         const offline = Object.keys(data).filter(pcId => !data[pcId].online);
 
         if (!offline.length) {
             showMessage("Todos os PCs já estão online.", "success");
+            if (p) p.ok("✓ Todos online");
             return;
         }
 
-        await Promise.all(offline.map(pcId => wakePC(pcId, true)));
+        const enviados = await Promise.all(offline.map(pcId => wakePC(pcId, true)));
+        if (p) enviados.every(Boolean) ? p.ok("✓ Enviado") : p.erro("✗ Falhou");
 
         if (offline.length) {
             showMessage(
@@ -311,6 +352,7 @@ async function wakeAll() {
     } catch (error) {
         console.error("Erro ao ligar todos:", error);
         showMessage("Erro ao enviar os magic packets.", "error");
+        if (p) p.erro("✗ Falhou");
     }
 }
 
@@ -333,10 +375,16 @@ async function postComToken(url) {
     throw new Error("token recusado");
 }
 
+// Devolve true se o servidor aceitou o envio do magic packet (o andamento até o PC responder segue na barra do botão).
 async function wakePC(pcId, silent = false) {
 
     waking[pcId] = true;
     setStatus(pcId, false);
+    if (!progresso[pcId]) {
+        // sem número de verdade para mostrar: barra indeterminada até o PC responder ou o tempo acabar
+        const p = comProgresso(document.getElementById("button-" + pcId), "Enviando sinal");
+        if (p) progresso[pcId] = p;
+    }
     if (!silent) showMessage("Enviando magic packet...", "success");
 
     try {
@@ -347,10 +395,12 @@ async function wakePC(pcId, silent = false) {
             waking[pcId] = false;
             if (!silent) showMessage("Erro: " + data.error, "error");
             setStatus(pcId, false);
-            return;
+            fimProgresso(pcId, false, "✗ Falhou");
+            return false;
         }
 
         if (!silent) showMessage("Pacote enviado. Aguardando o PC responder...", "success");
+        if (progresso[pcId]) progresso[pcId].definir(null, "Aguardando PC…");
 
         let attempts = 0;
 
@@ -366,6 +416,7 @@ async function wakePC(pcId, silent = false) {
                     clearInterval(check);
                     waking[pcId] = false;
                     setStatus(pcId, true);
+                    fimProgresso(pcId, true, "✓ Ligado");
                     updateOnlineTotal(data);
                     showMessage(document.getElementById("card-" + pcId).querySelector(".machine-name").textContent + " está online.", "success");
                 }
@@ -380,15 +431,22 @@ async function wakePC(pcId, silent = false) {
 
                 if (!document.getElementById("status-" + pcId).textContent.includes("online")) {
                     showMessage("O PC não respondeu dentro de 90 segundos.", "error");
+                    fimProgresso(pcId, false, "✗ Sem resposta");
+                } else {
+                    fimProgresso(pcId, true, "✓ Ligado");
                 }
             }
 
         }, 2000);
 
+        return true;
+
     } catch (error) {
         waking[pcId] = false;
         setStatus(pcId, false);
         showMessage("Erro de comunicação com o Wake Center.", "error");
+        fimProgresso(pcId, false, "✗ Falhou");
+        return false;
     }
 }
 
@@ -405,13 +463,18 @@ function showMessage(text, type) {
 updateStatus();
 setInterval(updateStatus, 2000);
 
-async function remoteAction(pcId, action) {
+// Reiniciar/desligar: a caixa "Tem certeza?" saiu; agora é preciso SEGURAR o botão 1,5 s (kit, regra 02). Clique comum não faz nada.
+document.addEventListener("ix:confirmar", (e) => {
+    const botao = e.target.closest("[data-acao]");
+    if (botao) remoteAction(botao.dataset.pc, botao.dataset.acao, botao);
+});
+
+async function remoteAction(pcId, action, botao) {
     const label = action === 'restart' ? 'reiniciar' : 'desligar';
     const card = document.getElementById('card-' + pcId);
     const nameEl = card ? card.querySelector('.machine-name') : null;
     const name = nameEl ? nameEl.textContent.trim() : pcId;
-
-    if (!confirm(`Tem certeza que deseja ${label} ${name}?`)) return;
+    const p = comProgresso(botao, "Enviando");
 
     try {
         const response = await postComToken(`/api/remote/${action}/${pcId}`);
@@ -421,10 +484,12 @@ async function remoteAction(pcId, action) {
             throw new Error(data.error || `HTTP ${response.status}`);
         }
 
-        alert(data.message || `Comando enviado para ${name}.`);
+        showMessage(data.message || `Comando enviado para ${name}.`, "success");
+        if (p) p.ok("✓ Enviado");
         setTimeout(updateStatus, 1500);
     } catch (error) {
-        alert(`Não foi possível ${label} ${name}: ${error.message}`);
+        showMessage(`Não foi possível ${label} ${name}: ${error.message}`, "error");
+        if (p) p.erro("✗ Falhou");
     }
 }
 </script>

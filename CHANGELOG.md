@@ -2,6 +2,24 @@
 
 Formato: [SemVer](https://semver.org/lang/pt-BR/). Mais nova em cima.
 
+## [1.3.0] — 18/12/2026
+
+### Novo
+- Kit de interações do homelab **v1.1.2** (cópia em `static/interacoes.css` e `static/interacoes.js`, servida pelo
+  próprio Flask em `/static/` — a página funciona fora do homelab). Aplicado só onde o elemento já existia:
+  - **Segurar para confirmar** em REINICIAR e DESLIGAR: segure 1,5 s (a barra vermelha enche); clique rápido não envia
+    nada e mostra "segure para confirmar". Substitui a caixa "Tem certeza?" do navegador.
+  - **Botão vira progresso** em LIGAR (barra contínua "Enviando sinal…" → "Aguardando PC…" até o PC responder;
+    termina em "✓ Ligado" ou "✗ Sem resposta"/"✗ Falhou" pelo resultado real), em REINICIAR/DESLIGAR depois de
+    confirmado, em LIGAR TODOS e em ATUALIZAR STATUS. Sem porcentagem inventada: o andamento é indeterminado.
+  - **Botão ímã** (só com mouse) em LIGAR e LIGAR TODOS.
+
+### Mudou
+- O resultado de reiniciar/desligar aparece na linha de mensagens da página e no próprio botão, em vez do `alert()`.
+- `docker-compose.yml` monta `./static` (só leitura) e o `Dockerfile` copia `static/`. **Atualizar uma instalação
+  existente:** `docker compose up -d` (recria o container com a pasta nova).
+- Rotas e API da Siri sem mudança.
+
 ## [1.2.2] — 08/12/2026
 
 ### Novo

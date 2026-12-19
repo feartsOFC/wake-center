@@ -49,3 +49,5 @@ services:
       - ./ssh:/root/.ssh:ro
       - ./app.py:/app/app.py:ro
       - ./templates:/app/templates:ro
+      # Kit de interações (cópia do kit do homelab, ver CHANGELOG): CSS/JS servidos pelo Flask em /static.
+      - ./static:/app/static:ro

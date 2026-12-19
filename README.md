@@ -8,6 +8,8 @@ mostra quem está ligado (ping), manda o pacote **Wake-on-LAN** e, para reinicia
 - Por voz ele **só liga**; desligar e reiniciar ficam nos botões da página (com token).
 - PC que já está ligado é pulado, e a Siri responde "Ligando PC Lucas. PC Bruno já está ligado."
 - Entende apelidos e erros comuns de transcrição ("lukas", "bruna"), sem acento nem maiúscula.
+- Na página, **reiniciar e desligar exigem segurar o botão 1,5 s** (clique rápido não faz nada) e os botões mostram
+  o andamento até o resultado real. As animações vêm do kit de interações em `static/` (desligadas com "reduzir movimento").
 
 | Desktop | iPhone |
 |---|---|
@@ -56,7 +58,7 @@ Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Testes
 
-68 testes (`tests/`), rodam na imagem do container, sem rede: WoL, ping, SSH e o proxy do Claudinho são
+70 testes (`tests/`), rodam na imagem do container, sem rede: WoL, ping, SSH e o proxy do Claudinho são
 substituídos por falsos. Cobrem todas as rotas (token, PC inexistente, ação não permitida, frases da Siri).
 
 ```bash

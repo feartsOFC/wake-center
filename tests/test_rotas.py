@@ -131,6 +131,27 @@ class TestPagina(Base):
         self.assertIn("is-online", html)
         self.assertIn("is-offline", html)
 
+    def test_index_usa_kit_de_interacoes(self):
+        html = self.c.get("/").get_data(as_text=True)
+        self.assertIn("/static/interacoes.css", html)
+        self.assertIn("/static/interacoes.js", html)
+        # reiniciar/desligar: segurar para confirmar, sem confirm() nem onclick que dispare direto
+        self.assertNotIn("confirm(", html)
+        self.assertNotIn("remoteAction('", html)
+        self.assertEqual(html.count('data-ix-segurar="1500"'), 2 * len(A.PCS))
+        self.assertIn('data-acao="shutdown"', html)
+        self.assertIn('data-acao="restart"', html)
+
+    def test_kit_servido_pelo_flask(self):
+        r = self.c.get("/static/interacoes.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("versao: '1.1.2'", r.get_data(as_text=True))
+        r.close()
+        r = self.c.get("/static/interacoes.css")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("v1.1.2", r.get_data(as_text=True))
+        r.close()
+
     def test_api_actions(self):
         d = self.c.get("/api/actions").get_json()
         self.assertTrue(d["success"])
